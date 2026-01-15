@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Church Countdown</title>
+    <style>
+        body { background-color: black; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
+        
+        /* Default Timer Size */
+        #timer { font-size: 30vw; font-weight: bold; transition: all 0.5s; }
+
+        /* Style when time is up: Smaller font + Blinking animation */
+        .time-up { 
+            color: #ff0000 !important; 
+            font-size: 20vw !important; /* Reduced size as requested */
+            animation: blinker 1s linear infinite; 
+        }
+
+        /* The Blinking Logic */
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        .controls { position: absolute; bottom: 20px; opacity: 0.05; transition: opacity 0.3s; background: rgba(50,50,50,0.5); padding: 10px; border-radius: 8px; }
+        .controls:hover { opacity: 1; }
+        input { font-size: 1rem; width: 50px; background: #333; color: white; border: 1px solid #555; padding: 5px; }
+        button { font-size: 1rem; cursor: pointer; padding: 5px 15px; background: #444; color: white; border: none; border-radius: 4px; }
+        button:hover { background: #666; }
+    </style>
+</head>
+<body>
+    <div id="timer">00:00</div>
+
+    <div class="controls">
+        <input type="number" id="minutes" value="5" min="0"> :
+        <input type="number" id="seconds" value="00" min="0" max="59">
+        <button onclick="startTimer()">Start</button>
+        <button onclick="resetTimer()">Reset</button>
+    </div>
+
+    <script>
+        let countdown;
+        function startTimer() {
+            clearInterval(countdown);
+            let mins = parseInt(document.getElementById('minutes').value) || 0;
+            let secs = parseInt(document.getElementById('seconds').value) || 0;
+            let totalSeconds = (mins * 60) + secs;
+            const display = document.getElementById('timer');
+            display.classList.remove('time-up');
+
+            countdown = setInterval(() => {
+                let m = Math.floor(totalSeconds / 60);
+                let s = totalSeconds % 60;
+                display.innerText = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+                
+                if (totalSeconds <= 0) {
+                    clearInterval(countdown);
+                    display.innerText = "TIME UP";
+                    display.classList.add('time-up');
+                }
+                totalSeconds--;
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(countdown);
+            const display = document.getElementById('timer');
+            display.innerText = "00:00";
+            display.classList.remove('time-up');
+        }
+    </script>
+</body>
+</html>
